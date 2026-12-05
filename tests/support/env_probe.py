@@ -34,6 +34,7 @@ ISOLATED_ENV_KEYS = (
     "PROXY_BYPASS_PRIVATE",
     "PROXY_BYPASS_DOMAINS",
     "USER_AGENT",
+    "MEDIA_USER_AGENT",
     "IPV6_PRIOR",
     "VERIFY_TLS",
     "HTTP_TIMEOUT",
@@ -91,6 +92,8 @@ print(json.dumps({
     "HTTP_TIMEOUT": env.HTTP_TIMEOUT,
     "DEFAULT_PROXY": env.DEFAULT_PROXY or None,
     "R_PROXY": env.R_PROXY or None,
+    "USER_AGENT": env.USER_AGENT,
+    "MEDIA_USER_AGENT": env.MEDIA_USER_AGENT,
 }))
 """
 

@@ -6,6 +6,10 @@
 
 - **支持 Python 3.13**: 正式支持 Python 3.13。官方 Docker 镜像现在也基于 Python 3.13。
 
+### 新增功能
+
+- **获取媒体时所用的 User-Agent**: 环境变量 `MEDIA_USER_AGENT` 已被添加，用于设置获取媒体时所用的 User-Agent (默认与 `USER_AGENT` 相同)。部分 CDN 会向 RSStT 和 Telegram DC 返回不同格式的媒体，可能导致图片被作为贴纸发送，将其设置为 `TelegramBot (like TwitterBot)` 有助于解决此问题 (有关详情请参阅 [高级设置](advanced-settings.md))。
+
 ### 增强
 
 - **次要的增强**: 改进了一些内部函数以增强与各种 feed 的兼容性。新增了两个环境变量 (`HTTP_MAX_LINE_SIZE` 和 `HTTP_MAX_FIELD_SIZE`，有关详情请参阅 [高级设置](advanced-settings.md))。

@@ -27,22 +27,23 @@
 
 ### Network settings
 
-| Key                         | Description                                           | Example                        | Default                                             |
-|-----------------------------|-------------------------------------------------------|--------------------------------|-----------------------------------------------------|
-| `T_PROXY`                   | Proxy used to connect to the Telegram API [^3]        | `socks5://172.17.0.1:1080`     |                                                     |
-| `R_PROXY`                   | Proxy used to fetch feeds [^3]                        | `socks5://172.17.0.1:1080`     |                                                     |
-| `PROXY_BYPASS_PRIVATE`      | Bypass proxy for private IPs or not?                  | `1`                            | `0`                                                 |
-| `PROXY_BYPASS_DOMAINS`      | Bypass proxy for listed domains                       | `example.com;example.net` [^1] |                                                     |
-| `USER_AGENT`                | User-Agent                                            | `Mozilla/5.0`                  | `RSStT/$VERSION RSS Reader (+https://git.io/RSStT)` |
-| `IPV6_PRIOR`                | Enforce fetching feeds over IPv6 firstly or not? [^4] | `1`                            | `0`                                                 |
-| `VERIFY_TLS`                | Verify TLS certificate or not?                        | `0`                            | `1`                                                 |
-| `TRAFFIC_SAVING`            | Enable network traffic saving mode or not? [^5]       | `1`                            | `0`                                                 |
-| `LAZY_MEDIA_VALIDATION`     | Let Telegram DC to validate media or not? [^6]        | `1`                            | `0`                                                 |
-| `HTTP_TIMEOUT`              | HTTP request timeout in seconds                       | `60`                           | `12`                                                |
-| `HTTP_CONCURRENCY`          | HTTP request concurrency overall (0=unlimited)        | `0`                            | `1024`                                              |
-| `HTTP_CONCURRENCY_PER_HOST` | HTTP request concurrency per host (0=unlimited)       | `0`                            | `16`                                                |
-| `HTTP_MAX_LINE_SIZE`        | Maximum allowed size of lines in responses            | `32768`                        | `16384`                                             |
-| `HTTP_MAX_FIELD_SIZE`       | Maximum allowed size of header fields in responses    | `32768`                        | `16384`                                             |
+| Key                         | Description                                           | Example                         | Default                                             |
+|-----------------------------|-------------------------------------------------------|---------------------------------|-----------------------------------------------------|
+| `T_PROXY`                   | Proxy used to connect to the Telegram API [^3]        | `socks5://172.17.0.1:1080`      |                                                     |
+| `R_PROXY`                   | Proxy used to fetch feeds [^3]                        | `socks5://172.17.0.1:1080`      |                                                     |
+| `PROXY_BYPASS_PRIVATE`      | Bypass proxy for private IPs or not?                  | `1`                             | `0`                                                 |
+| `PROXY_BYPASS_DOMAINS`      | Bypass proxy for listed domains                       | `example.com;example.net` [^1]  |                                                     |
+| `USER_AGENT`                | User-Agent                                            | `Mozilla/5.0`                   | `RSStT/$VERSION RSS Reader (+https://git.io/RSStT)` |
+| `MEDIA_USER_AGENT`          | User-Agent used when fetching media [^15]             | `TelegramBot (like TwitterBot)` | Same as `USER_AGENT`                                |
+| `IPV6_PRIOR`                | Enforce fetching feeds over IPv6 firstly or not? [^4] | `1`                             | `0`                                                 |
+| `VERIFY_TLS`                | Verify TLS certificate or not?                        | `0`                             | `1`                                                 |
+| `TRAFFIC_SAVING`            | Enable network traffic saving mode or not? [^5]       | `1`                             | `0`                                                 |
+| `LAZY_MEDIA_VALIDATION`     | Let Telegram DC to validate media or not? [^6]        | `1`                             | `0`                                                 |
+| `HTTP_TIMEOUT`              | HTTP request timeout in seconds                       | `60`                            | `12`                                                |
+| `HTTP_CONCURRENCY`          | HTTP request concurrency overall (0=unlimited)        | `0`                             | `1024`                                              |
+| `HTTP_CONCURRENCY_PER_HOST` | HTTP request concurrency per host (0=unlimited)       | `0`                             | `16`                                                |
+| `HTTP_MAX_LINE_SIZE`        | Maximum allowed size of lines in responses            | `32768`                         | `16384`                                             |
+| `HTTP_MAX_FIELD_SIZE`       | Maximum allowed size of header fields in responses    | `32768`                         | `16384`                                             |
 
 ### Misc settings
 
@@ -88,3 +89,4 @@
 [^12]: The bot manager will not be limited by this value.
 [^13]: Once reached the limit, no more subscriptions can be created. However, existing subscriptions will not be removed even if reaching the limit. As a bot manager, you can enable `MANAGER_PRIVILEGED` mode to manually unsubscribe their subscriptions.
 [^14]: A relative path is resolved against the config folder. The file is appended to and never rotated by the bot, so use an external tool such as `logrotate` to limit its size. If the file cannot be opened, the bot logs a warning and keeps logging to the console only.
+[^15]: RSStT sends media by passing their URLs to Telegram DC, which downloads them by itself. Some CDNs serve different formats depending on the User-Agent (e.g., WebP rather than JPEG), so the media downloaded by Telegram DC may differ from what RSStT has validated (e.g., an image sent as a sticker). Setting it to `TelegramBot (like TwitterBot)`, the User-Agent of Telegram DC, lets RSStT validate media as Telegram DC sees them.

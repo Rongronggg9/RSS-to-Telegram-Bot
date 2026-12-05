@@ -41,6 +41,10 @@ PIL.ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 LRU_CACHE_MAXSIZE: Final = 1024
 
+# RSStT fetches media only to validate them, while Telegram DC downloads them by itself when they are sent.
+# Some CDNs serve different formats depending on the User-Agent, so allow fetching media as Telegram DC does (#600).
+MEDIA_HEADERS: Final = {'User-Agent': env.MEDIA_USER_AGENT}
+
 
 async def __medium_info_callback(response: aiohttp.ClientResponse) -> tuple[int, int]:
     content_type = response.headers.get('Content-Type', '').lower()
@@ -141,7 +145,7 @@ async def get_medium_info(url: str) -> Optional[tuple[int, int, int, Optional[st
     if url.startswith('data:'):
         return None
     try:
-        r = await _get(url, resp_callback=__medium_info_callback,
+        r = await _get(url, resp_callback=__medium_info_callback, headers=MEDIA_HEADERS,
                        read_bufsize=IMAGE_READ_BUFFER_SIZE, read_until_eof=False)
         if r.status != 200:
             raise ValueError(f'status code is not 200, but {r.status}')

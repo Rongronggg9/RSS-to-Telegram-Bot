@@ -64,7 +64,9 @@ class Text:
         while strip_r and self.content and type(self.content[-1]) is Br:
             self.content.pop()
         if deeper:
-            any(map(lambda text: text.strip(deeper=deeper, strip_l=strip_l, strip_r=strip_r), self.content))
+            last = len(self.content) - 1
+            for index, text in enumerate(self.content):
+                text.strip(deeper=deeper, strip_l=strip_l and index == 0, strip_r=strip_r and index == last)
 
     def lstrip(self, deeper: bool = False):
         self.strip(deeper=deeper, strip_r=False)

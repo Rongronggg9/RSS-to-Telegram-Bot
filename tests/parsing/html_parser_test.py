@@ -59,6 +59,18 @@ def test_lists(html, expected):
 
 
 @pytest.mark.parametrize('html, expected', [
+    ('<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>',
+     '<b>● </b>a\n    <b>● </b>b\n<b>● </b>c'),
+    ('<ul><li>a<ul><li>b</li><li>c</li></ul></li></ul>',
+     '<b>● </b>a\n    <b>● </b>b\n    <b>● </b>c'),
+    ('<ol><li>a<ol><li>b</li></ol></li><li>c</li></ol>',
+     '<b>1. </b>a\n    <b>1. </b>b\n<b>2. </b>c'),
+])
+def test_nested_lists_start_on_a_new_line(html, expected):
+    assert _parse(html).html == expected
+
+
+@pytest.mark.parametrize('html, expected', [
     ('<blockquote><p>q</p></blockquote>', '<blockquote>q</blockquote>'),
     ('<blockquote> </blockquote>', ''),
     ('<q>q</q>', '“q”'),

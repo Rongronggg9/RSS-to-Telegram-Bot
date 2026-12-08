@@ -35,7 +35,7 @@ from .html_node import Code, Link, Br, Text, HtmlTree
 from .utils import isAbsoluteHttpLink
 from ..errors_collection import InvalidMediaErrors, ExternalMediaFetchFailedErrors, UserBlockedErrors
 from ..web.media import construct_weserv_url_convert_to_2560, construct_weserv_url_convert_to_jpg, \
-    insert_image_relay_into_weserv_url, detect_image_dimension_via_weserv
+    insert_image_relay_into_weserv_url, detect_image_dimension_via_weserv, MEDIA_HEADERS
 
 logger = log.getLogger('RSStT.medium')
 
@@ -512,7 +512,7 @@ class Medium(AbstractMedium):
             return True
         # noinspection PyBroadException
         try:
-            await web.get(url=self.chosen_url, semaphore=False, max_size=0)
+            await web.get(url=self.chosen_url, semaphore=False, max_size=0, headers=MEDIA_HEADERS)
             return True
         except Exception:
             return False

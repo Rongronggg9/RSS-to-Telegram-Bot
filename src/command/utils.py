@@ -599,7 +599,7 @@ def command_gatekeeper(
                     await execute()
                     raise events.StopPropagation
 
-                # check if self is in the group/chanel and if is an admin
+                # check if self is in the group/channel and if is an admin
                 self_is_admin = True
                 # bypass check if the event is not a callback query or a remote operation, set to True for convenience
                 if is_callback or target_chat_id:

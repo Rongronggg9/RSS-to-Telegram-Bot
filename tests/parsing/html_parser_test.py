@@ -38,6 +38,10 @@ def test_text_formatting(html, expected):
     ('<a href="https://other.example/">abs</a>', '<a href="https://other.example/">abs</a>'),
     # links Telegram can't open are shown next to the text instead
     ('<a href="mailto:x@y.z">mail</a>', 'mail (<code>mailto:x@y.z</code>)'),
+    # and the text keeps its formatting and special characters
+    ('<a href="mailto:x@y.z"><b>mail</b> us</a>', '<b>mail</b> us (<code>mailto:x@y.z</code>)'),
+    ('<a href="mailto:x@y.z">Q&amp;A &lt;team&gt;</a>', 'Q&amp;A &lt;team&gt; (<code>mailto:x@y.z</code>)'),
+    ('<q cite="urn:isbn:1"><i>q</i></q>', '“<i>q</i> (<code>urn:isbn:1</code>)”'),
     ('<a href="javascript:void(0)">js</a>', 'js'),
     # a link without a target or text is dropped
     ('<a href="">empty</a>', ''),

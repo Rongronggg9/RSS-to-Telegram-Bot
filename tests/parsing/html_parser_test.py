@@ -53,6 +53,11 @@ def test_links(html, expected):
     # a stray <li> still gets its own line
     ('<li>stray</li>', '<b>● </b>stray'),
     ('<ul><li> </li></ul>', ''),
+    ('<ul><li>  first  </li><li> second </li></ul>', '<b>● </b>first\n<b>● </b>second'),
+    ('<ol><li> <b>one</b> and <i>two</i> </li></ol>', '<b>1. </b><b>one</b> and <i>two</i>'),
+    ('<ul><li><b><i>  one </i></b> two </li></ul>', '<b>● </b><b><i>one </i></b> two'),
+    ('<ul><li><code>  x  </code></li></ul>', '<b>● </b><code>  x  </code>'),
+    ('<li><pre>  x</pre></li>', '<b>● </b><pre>  x</pre>'),
 ])
 def test_lists(html, expected):
     assert _parse(html).html == expected
@@ -74,6 +79,7 @@ def test_nested_lists_start_on_a_new_line(html, expected):
     ('<blockquote><p>q</p></blockquote>', '<blockquote>q</blockquote>'),
     ('<blockquote> </blockquote>', ''),
     ('<q>q</q>', '“q”'),
+    ('<q>  quoted text  </q>', '“quoted text”'),
     ('<q cite="https://c.example/">q</q>', '“<a href="https://c.example/">q</a>”'),
     ('<pre><code class="language-py">x = 1</code></pre>', '<pre><code class="language-py">x = 1</code></pre>'),
     # a language-* class is the code language, whatever other classes come with it

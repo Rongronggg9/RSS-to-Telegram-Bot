@@ -19,6 +19,7 @@ from typing import Sequence, MutableMapping, Union, Final, ClassVar, Optional, A
 
 import asyncio
 from collections import defaultdict, Counter
+from contextlib import nullcontext
 from telethon import hints
 from telethon.errors import BadRequestError
 from traceback import format_exc
@@ -28,7 +29,6 @@ from ._stat import NotifierStat
 from .. import db, env, web
 from ..command import inner
 from ..command.utils import default_leave_chat_helper, escape_html
-from ..compat import nullcontext
 from ..errors_collection import EntityNotFoundError, UserBlockedErrors
 from ..helpers.bg import bg
 from ..helpers.pipeline import SameFuncPipelineContextManager, StopPipeline

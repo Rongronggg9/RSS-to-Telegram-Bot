@@ -53,7 +53,7 @@ def effective_link(content: TypeTextContent, href: str, base: str = None) -> Uni
         return content
     href = resolve_relative_link(base, href)
     if not isAbsoluteHttpLink(href):
-        return Text([Text(f'{content} ('), Code(href), Text(')')])
+        return Text([Text(content), Text(' ('), Code(href), Text(')')])
     return Link(content, href)
 
 

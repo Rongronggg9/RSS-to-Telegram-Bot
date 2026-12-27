@@ -163,7 +163,7 @@ async def opml_import(
                      if sub.id in range(curr_start, curr_id + 1)):  # if any sub has custom title
                 subs_between_w_title_count = await db.Sub.filter(
                     user_id=chat_id,
-                    id__in=(curr_id + 1, next_id - 1),
+                    id__range=(curr_id + 1, next_id - 1),
                     title__not_isnull=True,
                 ).count()
                 if not subs_between_w_title_count:

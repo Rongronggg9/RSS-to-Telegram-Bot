@@ -154,6 +154,7 @@ class Sub(Model, Base):
     )
     feed_id: int  # type hint stub
     title = fields.CharField(max_length=1024, null=True, description='Sub title, overriding feed title if set')
+    description = fields.TextField(null=True, description='Description of this subscription')
     tags = fields.CharField(max_length=255, null=True, description='Tags of the sub')
     interval = fields.SmallIntField(
         null=True,

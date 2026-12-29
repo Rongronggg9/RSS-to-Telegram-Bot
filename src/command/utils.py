@@ -259,6 +259,7 @@ def command_gatekeeper(
         ignore_tg_lang: bool = False,
         timeout: Optional[int] = 120,
         quiet: bool = False,
+        log_arguments: bool = True,
 ):
     if func is None:
         return partial(
@@ -269,6 +270,7 @@ def command_gatekeeper(
             ignore_tg_lang=ignore_tg_lang,
             timeout=timeout,
             quiet=quiet,
+            log_arguments=log_arguments,
         )
 
     # assume that managing commands are only allowed in private chat, unless specified
@@ -403,6 +405,8 @@ def command_gatekeeper(
             else:
                 command = '(no command, other message)'
             command_header = parse_command(command, max_split=1, strip_target_chat=False)[0]
+            if not log_arguments:
+                command = command_header
             if command_header.startswith('/') and '@' in command_header:
                 mention = command_header.split('@')[-1]
                 if mention != env.bot_peer.username:

@@ -49,6 +49,7 @@ async def test_notifier_delivers_parsed_entry_to_recording_telegram(
     recording_telegram: RecordingTelegram,
 ) -> None:
     user, feed, sub = await create_active_subscription(send_mode=2)
+    sub.description = "Only for subscription settings and OPML"
     user.notify = 1
     user.display_author = 1
     user.display_via = 0

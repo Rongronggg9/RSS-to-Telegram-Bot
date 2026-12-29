@@ -60,6 +60,8 @@ async def get_sub_info(sub: db.Sub,
             + (f"{i18n[lang]['subscription_title']}: {escape_html(sub.title)}" if sub.title else '')
             + ('\n' if sub.title and sub.tags else '')
             + (f"{i18n[lang]['hashtags']}: {construct_hashtags(sub.tags)}" if sub.tags else '')
+            + (f"\n\n{i18n[lang]['subscription_description']}: {escape_html(sub.description)}"
+               if sub.description else '')
             + (f"\n\n{i18n[lang]['default_emoji_header_description'] % (FALLBACK_TO_USER_DEFAULT_EMOJI,)}"
                if additional_guide else '')
             + (f"\n\n{i18n[lang]['read_formatting_settings_guidebook_html']}"
@@ -271,6 +273,15 @@ async def get_customization_buttons(sub_or_user: Union[db.Sub, db.User],
                     f'/set_title {sub_or_user.user_id} {sub_or_user.id} '
                     if tail
                     else f'/set_title {sub_or_user.id} '
+                ),
+                same_peer=True,
+            ),
+            Button.switch_inline(
+                i18n[lang]['set_description_button'],
+                query=(
+                    f'/set_description {sub_or_user.user_id} {sub_or_user.id} '
+                    if tail
+                    else f'/set_description {sub_or_user.id} '
                 ),
                 same_peer=True,
             ),

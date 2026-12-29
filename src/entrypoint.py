@@ -179,6 +179,9 @@ async def pre():
     bot.add_event_handler(command.customization.cmd_set_title,
                           events.NewMessage(
                               pattern=inline_query_matcher + construct_remote_command_matcher('/set_title')))
+    bot.add_event_handler(command.customization.cmd_set_description,
+                          events.NewMessage(
+                              pattern=inline_query_matcher + construct_remote_command_matcher('/set_description')))
     bot.add_event_handler(command.customization.cmd_set_interval,
                           events.NewMessage(
                               pattern=inline_query_matcher + construct_remote_command_matcher('/set_interval')))

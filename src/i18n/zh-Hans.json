@@ -132,6 +132,7 @@
         "style": "风格",
         "style_0": "",
         "style_1": "",
+        "set_description_button": "订阅说明…",
         "set_custom_title_button": "自定义标题…",
         "set_custom_interval_button": "自定义间隔 (以分钟为单位)…",
         "set_custom_hashtags_button": "自定义 hashtag…",
@@ -153,6 +154,7 @@
     "l10n_sub_info": {
         "subscription_info": "订阅信息",
         "feed_title": "源标题",
+        "subscription_description": "订阅说明",
         "subscription_title": "自定义标题",
         "feed_url": "源 URL",
         "hashtags": "Hashtag",
@@ -170,6 +172,11 @@
         "choose_sub_to_be_deactivated": "以下订阅处于启用状态，请选择你需要停用的订阅。\n停用后，会暂停监控订阅更新；如果您永远不再需要这个订阅，请考虑退订而不是停用它。",
         "deactivate_all_subs": "停用我的所有订阅",
         "all_subs_are_deactivated": "所有订阅都已停用。"
+    },
+    "l10n_cmd_set_description": {
+        "cmd_set_description_usage_prompt_html": "使用 <code>/set_description 订阅编号 说明</code> 设置不超过 256 个字符的说明。省略说明即可清除。说明仅显示在订阅设置和导出的 OPML 文件中。",
+        "set_description_success": "订阅说明已保存。",
+        "set_description_success_cleared": "订阅说明已清除。"
     },
     "l10n_cmd_set_title": {
         "cmd_set_title_usage_prompt_html": "命令用法: <code>/set_title 订阅编号 标题</code>\n\n注: 省略 <code>标题</code> 以清除自定义标题 (只有以前设置过才可以清除，否则会收到此提示)。",

@@ -353,6 +353,7 @@ async def migrate_to_new_url(feed: db.Feed, new_url: str) -> Union[bool, db.Feed
 
     await asyncio.gather(*tasks_migrate)
     await asyncio.gather(update_interval(new_url_feed), feed.delete())
+    db.EffectiveTasks.delete(feed.id)
     return new_url_feed
 
 

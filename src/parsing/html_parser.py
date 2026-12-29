@@ -282,6 +282,10 @@ class Parser:
             text = await self._parse_item(soup.children)
             return Underline(text) if text else None
 
+        if tag == 's' or tag == 'strike' or tag == 'del':
+            text = await self._parse_item(soup.children)
+            return Strike(text) if text else None
+
         if tag == 'h1':
             text = await self._parse_item(soup.children)
             return Text([Br(2), Bold(Underline(text)), Br()]) if text else None

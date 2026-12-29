@@ -169,7 +169,7 @@ async def get_customization_buttons(sub_or_user: Union[db.Sub, db.User],
                 f"{i18n[lang]['length_limit']}: "
                 + (FALLBACK_TO_USER_DEFAULT_EMOJI if length_limit_d else '')
                 + (
-                    str(sub_or_user.length_limit)
+                    str(length_limit)
                     if length_limit
                     else i18n[lang]['length_limit_unlimited']
                 ),

@@ -25,7 +25,7 @@ from telethon.tl.types import KeyboardButtonCallback
 from ... import db, env
 from ...i18n import i18n
 from .utils import arrange_grid, update_interval, activate_or_deactivate_sub, formatting_time, logger, \
-    construct_hashtags
+    construct_hashtags, escape_html
 from ...parsing.utils import escape_hashtags
 
 SUB_OPTIONS_EXHAUSTIVE_VALUES = {
@@ -54,10 +54,10 @@ async def get_sub_info(sub: db.Sub,
         await sub.fetch_related('feed')
     return (
             f"<b>{i18n[lang]['subscription_info']}</b>\n\n"
-            f"{i18n[lang]['feed_title']}: {sub.feed.title}\n"
-            f"{i18n[lang]['feed_url']}: {sub.feed.link}"
+            f"{i18n[lang]['feed_title']}: {escape_html(sub.feed.title)}\n"
+            f"{i18n[lang]['feed_url']}: {escape_html(sub.feed.link)}"
             + ('\n\n' if sub.title or sub.tags else '')
-            + (f"{i18n[lang]['subscription_title']}: {sub.title}" if sub.title else '')
+            + (f"{i18n[lang]['subscription_title']}: {escape_html(sub.title)}" if sub.title else '')
             + ('\n' if sub.title and sub.tags else '')
             + (f"{i18n[lang]['hashtags']}: {construct_hashtags(sub.tags)}" if sub.tags else '')
             + (f"\n\n{i18n[lang]['default_emoji_header_description'] % (FALLBACK_TO_USER_DEFAULT_EMOJI,)}"

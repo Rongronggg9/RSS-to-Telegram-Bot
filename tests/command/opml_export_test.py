@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from xml.etree import ElementTree
-
 import listparser
 import pytest
+from bs4 import BeautifulSoup
 
 from tests.support.models import create_active_subscription
 
@@ -30,7 +29,7 @@ async def test_opml_export_keeps_titles_separate_for_users_sharing_a_feed(sqlite
         assert outline.url == feed.link
         assert outline.title_orig == feed.title
         assert outline.text == expected_text
-        (item,) = ElementTree.fromstring(exported).findall("body/outline")
+        (item,) = BeautifulSoup(exported, "lxml-xml").select("body > outline")
         assert item.get("description") == (sub.description if owner == user else None)
 
 

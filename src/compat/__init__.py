@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import sys
 
-if sys.version_info < (3, 10):
-    raise RuntimeError("This bot requires Python 3.10 or later")
+if sys.version_info < (3, 11):
+    raise RuntimeError("This bot requires Python 3.11 or later")
 
 import listparser.opml
 

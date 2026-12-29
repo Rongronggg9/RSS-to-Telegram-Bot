@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+### BREAKING CHANGES
+
+Python 3.9 and 3.10 are no longer supported. The minimum Python version requirement is now 3.11.
+
 ### Highlights
 
 - **Support Python 3.13**: Officially supports Python 3.13. The official Docker image is now based on Python 3.13 as well.
-- **Drop Python 3.9 support**: The minimum Python version requirement is now 3.10.
 
 ### Addition
 

@@ -1,10 +1,12 @@
 import base64
 from io import BytesIO
 
+import feedparser
 import pytest
 from PIL import Image
 from telethon.tl.types import MessageEntityBold, MessageEntityItalic, MessageEntityTextUrl
 
+from src import env
 from src.parsing import utils
 
 
@@ -39,6 +41,33 @@ def test_surrogate_len(s, expected):
 ])
 def test_resolve_relative_link(base, url, expected):
     assert utils.resolve_relative_link(base, url) == expected
+
+
+@pytest.mark.parametrize('entry, feed_link, expected', [
+    ({'link': '/r/x/comments/1/'}, 'https://redlib.example/user/x.rss', 'https://redlib.example/r/x/comments/1/'),
+    ({'link': 'post/2'}, 'https://example.com/feed/', 'https://example.com/feed/post/2'),
+    ({'link': 'https://other.example/p/3'}, 'https://example.com/feed/', 'https://other.example/p/3'),
+    ({'link': '/p/4'}, None, '/p/4'),
+    # feedparser leaves a guid out of `link` when it is not a permalink (isPermaLink="false"), so it is kept as is
+    ({'guid': '1234'}, 'https://example.com/feed/', '1234'),
+    ({}, 'https://example.com/feed/', None),
+])
+def test_parse_entry_resolves_relative_link(entry, feed_link, expected):
+    parsed = env.loop.run_until_complete(utils.parse_entry(entry, feed_link))
+    assert parsed.link == expected
+
+
+def test_parse_entry_resolves_relative_link_from_feed():
+    rss = (
+        b'<?xml version="1.0" encoding="UTF-8"?>'
+        b'<rss version="2.0"><channel><title>Posts by u/x</title>'
+        b'<item><title>post</title><link>/r/x/comments/1/</link><guid>/r/x/comments/1/</guid></item>'
+        b'</channel></rss>'
+    )
+    entry = feedparser.parse(rss).entries[0]
+    assert entry.link == '/r/x/comments/1/'  # feedparser keeps it relative
+    parsed = env.loop.run_until_complete(utils.parse_entry(entry, 'https://redlib.example/user/x.rss'))
+    assert parsed.link == 'https://redlib.example/r/x/comments/1/'
 
 
 def test_escape_hashtags():

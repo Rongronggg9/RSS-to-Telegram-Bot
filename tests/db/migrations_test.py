@@ -17,6 +17,7 @@ _EXPECTED_REVISIONS = [
     "2_20220306045951_update.py",
     "3_20220415025716_update.py",
     "4_20240425020849_display_entry_tags.py",
+    "5_20261229211651_sub_description.py",
 ]
 
 
@@ -36,7 +37,7 @@ def _inspect_migrated_sqlite(database_path: Path) -> None:
             'FROM "feed" WHERE id = 201'
         ).fetchone()
         subscription = connection.execute(
-            'SELECT id, created_at, updated_at, state, user_id, feed_id, title, tags, '
+            'SELECT id, created_at, updated_at, state, user_id, feed_id, title, description, tags, '
             'interval, notify, send_mode, length_limit, link_preview, display_author, '
             'display_via, display_title, style, display_media, display_entry_tags '
             'FROM "sub" WHERE id = 301'
@@ -94,6 +95,7 @@ def _inspect_migrated_sqlite(database_path: Path) -> None:
         101,
         201,
         "Legacy Subscription",
+        None,
         "legacy,fixture",
         23,
         0,

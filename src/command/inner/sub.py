@@ -309,6 +309,8 @@ async def export_opml(user_id: int) -> Optional[bytes]:
             title=_sub.feed.title,
             xmlUrl=_sub.feed.link
         ))
+        if _sub.description:
+            outline['description'] = _sub.description
         opml.body.append(outline)
     if empty_flags:
         return None

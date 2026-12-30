@@ -132,6 +132,7 @@
         "style": "Style",
         "style_0": "RSStT",
         "style_1": "flowerss",
+        "set_description_button": "Description…",
         "set_custom_title_button": "Custom title…",
         "set_custom_interval_button": "Custom interval (in minutes)…",
         "set_custom_hashtags_button": "Custom hashtags…",
@@ -153,6 +154,7 @@
     "l10n_sub_info": {
         "subscription_info": "Subscription info",
         "feed_title": "Feed title",
+        "subscription_description": "Description",
         "subscription_title": "Custom title",
         "feed_url": "Feed URL",
         "hashtags": "Hashtags",
@@ -170,6 +172,11 @@
         "choose_sub_to_be_deactivated": "The subscriptions below are activated, choose one to deactivate.\nAfter being deactivated, their updates will be suspended from monitoring. If you don't need the subscription anymore, please consider unsubscribing it instead of deactivating it.",
         "deactivate_all_subs": "Deactivate all my subscriptions",
         "all_subs_are_deactivated": "All subscriptions are deactivated."
+    },
+    "l10n_cmd_set_description": {
+        "cmd_set_description_usage_prompt_html": "Use <code>/set_description sub_id description</code> with up to 256 characters. Omit the description to clear it. It appears in subscription settings and OPML exports.",
+        "set_description_success": "Subscription description saved.",
+        "set_description_success_cleared": "Subscription description cleared."
     },
     "l10n_cmd_set_title": {
         "cmd_set_title_usage_prompt_html": "Command usage: <code>/set_title sub_id title</code>\n\nNote: omit <code>title</code> to clear custom title (only if previously set, otherwise get this prompt).",

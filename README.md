@@ -60,6 +60,7 @@
     - Hashtags, custom title, etc.
 - Individual proxy settings for Telegram and RSS feeds
 - OPML importing and exporting (keep custom title)
+- Set a note of up to 256 characters with `/set_description sub_id note`. It appears in `/set` and OPML exports. Omit the note to clear it.
 - Optimized performance (see also the [FAQ](docs/FAQ.md#q-how-is-the-performance-of-the-bot))
 - User-friendly
 - HTTP Caching

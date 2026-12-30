@@ -424,6 +424,38 @@ async def cmd_set_title(
     )
 
 
+@command_gatekeeper(only_manager=False, log_arguments=False)
+async def cmd_set_description(
+        event: TypeEventMsgHint,
+        *_,
+        lang: Optional[str] = None,
+        chat_id: Optional[int] = None,
+        **__,
+):
+    chat_id = chat_id or event.chat_id
+    sub, description = await parse_command_get_sub_or_user_and_param(event.raw_text, chat_id, max_split=2)
+    if not sub:
+        await event.respond(i18n[lang]['permission_denied_no_direct_use'] % '/set')
+        return
+    description = (description or '').strip()
+    if len(description) > 256 or (not description and not sub.description):
+        await event.respond(i18n[lang]['cmd_set_description_usage_prompt_html'], parse_mode='html')
+        return
+
+    sub.description = description or None
+    await sub.save(update_fields=['description'])
+    callback_tail = get_callback_tail(event, chat_id)
+    await event.respond(
+        '\n\n'.join((
+            i18n[lang]['set_description_success' if description else 'set_description_success_cleared'],
+            await inner.customization.get_sub_info(sub, lang=lang),
+        )),
+        buttons=(Button.inline(i18n[lang]['other_settings_button'], data=f'set={sub.id}{callback_tail}'),),
+        parse_mode='html',
+        link_preview=False,
+    )
+
+
 @command_gatekeeper(only_manager=False)
 async def cmd_set_interval(
         event: TypeEventMsgHint,

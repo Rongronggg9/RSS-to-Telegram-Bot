@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import listparser
 import pytest
+from bs4 import BeautifulSoup
 
 from tests.support.models import create_active_subscription
 
@@ -16,6 +17,7 @@ async def test_opml_export_keeps_titles_separate_for_users_sharing_a_feed(sqlite
         title="News & Updates",
     )
     sub.title = 'Daily <news> & "café"'
+    sub.description = 'Source <A> & "café"'
     await sub.save()
     other = await db.User.create(id=102, state=1)
     await db.Sub.create(user=other, feed=feed, state=1)
@@ -27,6 +29,8 @@ async def test_opml_export_keeps_titles_separate_for_users_sharing_a_feed(sqlite
         assert outline.url == feed.link
         assert outline.title_orig == feed.title
         assert outline.text == expected_text
+        (item,) = BeautifulSoup(exported, "lxml-xml").select("body > outline")
+        assert item.get("description") == (sub.description if owner == user else None)
 
 
 @pytest.mark.sqlite

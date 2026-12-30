@@ -19,9 +19,8 @@ from __future__ import annotations
 import functools
 import itertools
 import ssl
-import sys
 
-from contextlib import AbstractAsyncContextManager, AbstractContextManager, suppress
+from contextlib import AbstractAsyncContextManager, suppress
 from typing import Callable
 
 from aiohttp import ClientResponse
@@ -38,29 +37,6 @@ except ImportError:
 # all supported architectures are 64-bit, so the below constants will be a native int (efficient)
 INT64_T_MAX: Final = 2 ** 63 - 1
 
-# backport `contextlib.nullcontext` for Python 3.9
-if sys.version_info[1] >= 10:
-    # noinspection PyUnresolvedReferences
-    from contextlib import nullcontext
-else:
-    class nullcontext(AbstractContextManager, AbstractAsyncContextManager):
-        """Backported `contextlib.nullcontext` from Python 3.10"""
-
-        def __init__(self, enter_result=None):
-            self.enter_result = enter_result
-
-        def __enter__(self):
-            return self.enter_result
-
-        def __exit__(self, *excinfo):
-            pass
-
-        async def __aenter__(self):
-            return self.enter_result
-
-        async def __aexit__(self, exc_type, exc_value, traceback):
-            pass
-
 
 class AiohttpUvloopTransportHotfix(AbstractAsyncContextManager):
     def __init__(self, response: ClientResponse):
@@ -76,20 +52,17 @@ class AiohttpUvloopTransportHotfix(AbstractAsyncContextManager):
 # Some distributions (e.g., Debian) set `PY_SSL_DEFAULT_CIPHERS=2` for Python 3.11+,
 # effectively re-enabling all these legacy ciphers.
 # So we can assume that re-enabling them is not a major security issue.
-if sys.version_info[1] >= 10:
-    def ssl_create_default_context():
-        context = ssl.create_default_context()
-        if sys.version_info[1] >= 10:  # Python 3.10+ also disabled TLS 1.1, here we only care about cipher
-            py39_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-            # https://github.com/python/cpython/blob/50c21ad35372983680b44130be560d856c5f27ca/Modules/_ssl.c#L163
-            py39_ctx.set_ciphers('DEFAULT:!aNULL:!eNULL:!MD5:!3DES:!DES:!RC4:!IDEA:!SEED:!aDSS:!SRP:!PSK')
-            context.set_ciphers(':'.join(set(map(
-                lambda cipher: cipher['name'],
-                itertools.chain(py39_ctx.get_ciphers(), context.get_ciphers())
-            ))))
-        return context
-else:
-    ssl_create_default_context = ssl.create_default_context
+def ssl_create_default_context():
+    context = ssl.create_default_context()
+    # Python 3.10+ also disabled TLS 1.1, here we only care about cipher
+    py39_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    # https://github.com/python/cpython/blob/50c21ad35372983680b44130be560d856c5f27ca/Modules/_ssl.c#L163
+    py39_ctx.set_ciphers('DEFAULT:!aNULL:!eNULL:!MD5:!3DES:!DES:!RC4:!IDEA:!SEED:!aDSS:!SRP:!PSK')
+    context.set_ciphers(':'.join(set(map(
+        lambda cipher: cipher['name'],
+        itertools.chain(py39_ctx.get_ciphers(), context.get_ciphers())
+    ))))
+    return context
 
 
 def _parsing_utils_html_validator_minify_preprocess(html: str, drop_sr_only: bool) -> str:

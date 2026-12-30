@@ -19,7 +19,7 @@ Shared locks.
 
 from __future__ import annotations
 from typing import Union
-from contextlib import AbstractAsyncContextManager
+from contextlib import AbstractAsyncContextManager, nullcontext
 
 import asyncio
 from time import time
@@ -29,7 +29,6 @@ from urllib.parse import urlparse
 
 from . import log, env
 from .errors_collection import ContextTimeoutError
-from .compat import nullcontext
 
 _USER_LIKE = Union[int, str]
 

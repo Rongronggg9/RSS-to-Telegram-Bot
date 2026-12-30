@@ -24,7 +24,7 @@ import asyncio
 import aiohttp
 import aiohttp.hdrs
 import aiohttp.helpers
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 from bs4 import BeautifulSoup
 from aiohttp_socks import ProxyConnector
 from dns.asyncresolver import resolve
@@ -35,7 +35,7 @@ from functools import partial
 from asyncstdlib.functools import lru_cache
 
 from .. import env, locks
-from ..compat import nullcontext, ssl_create_default_context, AiohttpUvloopTransportHotfix
+from ..compat import ssl_create_default_context, AiohttpUvloopTransportHotfix
 from ..aio_helper import run_async
 from ..errors_collection import RetryInIpv4
 from .utils import YummyCookieJar, WebResponse, proxy_filter, logger, sentinel

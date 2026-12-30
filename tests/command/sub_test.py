@@ -257,6 +257,7 @@ async def test_redirect_migration_preserves_subscriptions_and_recomputes_effecti
         feed=destination,
         interval=30,
     )
+    db.EffectiveTasks.update(source.id, 8)
     db.EffectiveTasks.update(destination.id, 30)
 
     migrated = await migrate_to_new_url(source, authenticated_new_url)
@@ -266,6 +267,7 @@ async def test_redirect_migration_preserves_subscriptions_and_recomputes_effecti
     destination = await db.Feed.get(id=destination.id)
     assert destination.link == authenticated_new_url
     assert not await db.Feed.filter(id=source.id).exists()
+    assert not db.EffectiveTasks.exist(source.id)
     assert set(
         await db.Sub.filter(feed_id=destination.id).values_list("id", flat=True)
     ) == {first_sub.id, second_sub.id, destination_sub.id}

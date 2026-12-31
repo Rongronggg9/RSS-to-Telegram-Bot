@@ -57,6 +57,34 @@ from PIL import Image
             id="rowspan",
         ),
         pytest.param(
+            "<tbody><tr><th rowspan='0'>A</th><td>1</td></tr><tr><td>2</td></tr><tr><td>3</td></tr></tbody>"
+            "<tbody><tr><th>B</th><td>4</td></tr></tbody>",
+            [["A", "1"], ["", "2"], ["", "3"], ["B", "4"]],
+            id="rowspan of zero covers the rest of the row group",
+        ),
+        pytest.param(
+            "<tbody><tr><th rowspan='3'>A</th><td>1</td></tr><tr><td>2</td></tr></tbody>"
+            "<tbody><tr><th>B</th><td>3</td></tr></tbody>",
+            [["A", "1"], ["", "2"], ["B", "3"]],
+            id="rowspan ends with the row group",
+        ),
+        pytest.param(
+            "<thead><tr><th rowspan='2'>A</th><th>B</th></tr></thead><tr><td>1</td><td>2</td></tr>",
+            [["A", "B"], ["1", "2"]],
+            id="rowspan ends with the thead",
+        ),
+        pytest.param(
+            "<tr><td colspan='0'>A</td><td>B</td></tr><tr><td>1</td><td>2</td></tr>",
+            [["A", "B"], ["1", "2"]],
+            id="colspan of zero",
+        ),
+        pytest.param(
+            "<tr><td>1</td><td rowspan='4'>A</td></tr><tr><td colspan='2' rowspan='2'>B</td><td>2</td></tr>"
+            "<tr><td>3</td></tr><tr><td>4</td><td>5</td></tr>",
+            [["1", "A", ""], ["B", "", "2"], ["", "", "3"], ["4", "", "5"]],
+            id="overlapping spans",
+        ),
+        pytest.param(
             "<tr><td><table><tr><td>x</td><td>y</td></tr></table></td><td>1</td></tr>",
             [["xy", "1"]],
             id="nested table",

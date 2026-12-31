@@ -57,13 +57,14 @@ filterwarnings('error', 'constrained_layout not applied', UserWarning)
 filterwarnings('ignore', "coroutine 'convert_table_to_png' was never awaited", RuntimeWarning)
 
 MAX_COLSPAN: Final = 100
+MAX_ROWSPAN: Final = 65534  # same as browsers
 
 fig, ax = plt.subplots(figsize=(8, 8))
 
 
 def _parse_span(cell: Tag, attr: str) -> int:
     span = cell.get(attr, '').strip()
-    return max(int(span), 1) if span.isdecimal() else 1
+    return int(span) if span.isdecimal() else 1
 
 
 def _parse_table(table: Tag) -> list[list[str]]:
@@ -71,12 +72,18 @@ def _parse_table(table: Tag) -> list[list[str]]:
     Lay out the cells of a table in a rectangular grid.
 
     A cell with `colspan` or `rowspan` has its text in its top left slot, leaving the other slots it covers empty.
+    `rowspan` never goes past the row group (`thead`, `tbody` or `tfoot`) of the cell. 0 means the rest of the group.
     """
     rows: list[dict[int, str]] = []
     row_spans: dict[int, int] = {}  # column -> how many of the following rows are still covered by a cell above
+    last_row_group: Optional[Tag] = None
     for tr in table.find_all('tr'):
         if tr.find_parent('table') is not table:  # belongs to a nested table
             continue
+        row_group = tr.find_parent(('thead', 'tbody', 'tfoot', 'table'))
+        if row_group is not last_row_group:
+            row_spans = {}
+            last_row_group = row_group
         row: dict[int, str] = {}
         next_row_spans = {column: left - 1 for column, left in row_spans.items() if left > 1}
         column = 0
@@ -84,11 +91,11 @@ def _parse_table(table: Tag) -> list[list[str]]:
             while column in row_spans:
                 column += 1
             row[column] = cell.text
-            row_span = _parse_span(cell, 'rowspan')
+            row_span = _parse_span(cell, 'rowspan') or MAX_ROWSPAN
             # no table is that wide, but there are feeds abusing colspan to make a cell take the whole row
-            for _ in range(min(_parse_span(cell, 'colspan'), MAX_COLSPAN)):
+            for _ in range(min(_parse_span(cell, 'colspan') or 1, MAX_COLSPAN)):
                 if row_span > 1:
-                    next_row_spans[column] = row_span - 1
+                    next_row_spans[column] = max(row_span - 1, next_row_spans.get(column, 0))
                 column += 1
         if row:
             rows.append(row)

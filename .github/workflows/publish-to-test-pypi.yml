@@ -8,6 +8,10 @@ on:
       - '**.md'
       - '**.sample'
   workflow_dispatch: ~
+
+permissions:
+  contents: read
+
 jobs:
   build-n-publish:
     name: Build and publish package to Test PyPI
@@ -16,6 +20,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up Python 3.13
         uses: actions/setup-python@v7
         with:

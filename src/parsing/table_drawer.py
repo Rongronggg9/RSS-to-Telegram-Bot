@@ -26,6 +26,7 @@ from math import ceil
 from PIL import Image
 from io import BytesIO
 from bs4 import BeautifulSoup
+from bs4.element import Tag
 from matplotlib import pyplot as plt
 from matplotlib.font_manager import FontManager
 from cjkwrap import fill
@@ -55,7 +56,52 @@ plt.rcParams['axes.unicode_minus'] = False
 filterwarnings('error', 'constrained_layout not applied', UserWarning)
 filterwarnings('ignore', "coroutine 'convert_table_to_png' was never awaited", RuntimeWarning)
 
+MAX_COLSPAN: Final = 100
+MAX_ROWSPAN: Final = 65534  # same as browsers
+
 fig, ax = plt.subplots(figsize=(8, 8))
+
+
+def _parse_span(cell: Tag, attr: str) -> int:
+    span = cell.get(attr, '').strip()
+    return int(span) if span.isdecimal() else 1
+
+
+def _parse_table(table: Tag) -> list[list[str]]:
+    """
+    Lay out the cells of a table in a rectangular grid.
+
+    A cell with `colspan` or `rowspan` has its text in its top left slot, leaving the other slots it covers empty.
+    `rowspan` never goes past the row group (`thead`, `tbody` or `tfoot`) of the cell. 0 means the rest of the group.
+    """
+    rows: list[dict[int, str]] = []
+    row_spans: dict[int, int] = {}  # column -> how many of the following rows are still covered by a cell above
+    last_row_group: Optional[Tag] = None
+    for tr in table.find_all('tr'):
+        if tr.find_parent('table') is not table:  # belongs to a nested table
+            continue
+        row_group = tr.find_parent(('thead', 'tbody', 'tfoot', 'table'))
+        if row_group is not last_row_group:
+            row_spans = {}
+            last_row_group = row_group
+        row: dict[int, str] = {}
+        next_row_spans = {column: left - 1 for column, left in row_spans.items() if left > 1}
+        column = 0
+        for cell in tr.find_all(('td', 'th'), recursive=False):
+            while column in row_spans:
+                column += 1
+            row[column] = cell.text
+            row_span = _parse_span(cell, 'rowspan') or MAX_ROWSPAN
+            # no table is that wide, but there are feeds abusing colspan to make a cell take the whole row
+            for _ in range(min(_parse_span(cell, 'colspan') or 1, MAX_COLSPAN)):
+                if row_span > 1:
+                    next_row_spans[column] = max(row_span - 1, next_row_spans.get(column, 0))
+                column += 1
+        if row:
+            rows.append(row)
+        row_spans = next_row_spans
+    column_count = max((max(row) + 1 for row in rows), default=0)
+    return [[row.get(column, '') for column in range(column_count)] for row in rows]
 
 
 def _convert_table_to_png(table_html: str) -> Optional[bytes]:
@@ -64,66 +110,21 @@ def _convert_table_to_png(table_html: str) -> Optional[bytes]:
     if not table:
         return None
     wrap_length = 85
-    column_labels: list[str] = []
-    row_labels: list[str] = []
-    cell_texts: list[list[str]] = []
-    thead = table.find('thead')
     try:
-        if thead:
-            column_labels = [label.text for label in thead.find_all('th')]
-            thead.decompose()
-        else:
-            maybe_thead = table.find('tr')
-            if maybe_thead:
-                ths = maybe_thead.find_all('th')
-                if len(ths) > 1:
-                    column_labels = [label.text for label in ths]
-                    maybe_thead.decompose()
-        rows = table.find_all('tr')
-        if rows:
-            for ori_width in rows:
-                th = ori_width.find('th')
-                if th:
-                    row_labels.append(th.text)
-                cell_texts.append([cell.text for cell in ori_width.find_all('td')])
+        cell_texts = _parse_table(table)
         if not cell_texts:
-            if column_labels:
-                cell_texts.append(column_labels)
-                column_labels = row_labels = []
-            elif row_labels:
-                cell_texts = [[label] for label in row_labels]
-                column_labels = row_labels = []
-            else:
-                return None
-        # ensure row number and column number
-        max_columns = max(max(len(row) for row in cell_texts), len(column_labels))
-        max_rows = max(len(cell_texts), len(row_labels))
-        if min(max_columns, max_rows) == 0:
             return None
-        if column_labels and len(column_labels) < max_columns:
-            column_labels += [''] * (max_columns - len(column_labels))
-        if row_labels and len(row_labels) < max_rows:
-            row_labels += [''] * (max_rows - len(row_labels))
-        if len(cell_texts) < max_rows:
-            cell_texts += [[''] * max_columns] * (max_rows - len(cell_texts))
+        max_columns = len(cell_texts[0])
         wrap_length = max(wrap_length // max_columns, 10)
-        for i, row in enumerate(cell_texts):
-            cell_texts[i] = [fill(cell, wrap_length) for cell in row]
-        for i, label in enumerate(column_labels):
-            column_labels[i] = fill(label, wrap_length)
-        for i, label in enumerate(row_labels):
-            row_labels[i] = fill(label, wrap_length)
+        cell_texts = [[fill(cell, wrap_length) for cell in row] for row in cell_texts]
 
         auto_set_column_width_flag = True
         for _ in range(2):
             try:
                 # draw table
                 table = ax.table(cellText=cell_texts,
-                                 rowLabels=row_labels or None,
-                                 colLabels=column_labels or None,
                                  loc='center',
-                                 cellLoc='center',
-                                 rowLoc='center')
+                                 cellLoc='center')
                 if auto_set_column_width_flag:
                     table.auto_set_column_width(tuple(range(max_columns)))
                 # set row height

@@ -375,7 +375,7 @@ async def activate_or_deactivate_sub(user_id: int, sub: Union[db.Sub, int], acti
     """
     :param user_id: user id
     :param sub: `db.Sub` or sub id
-    :param activate: activate the sub if `Ture`, deactivate if `False`
+    :param activate: activate the sub if `True`, deactivate if `False`
     :param _update_interval: update interval or not?
     :return: the updated sub, `None` if the sub does not exist
     """
@@ -403,7 +403,7 @@ async def activate_or_deactivate_sub(user_id: int, sub: Union[db.Sub, int], acti
 async def activate_or_deactivate_all_subs(user_id: int, activate: bool) -> tuple[Optional[db.Sub], ...]:
     """
     :param user_id: user id
-    :param activate: activate all subs if `Ture`, deactivate if `False`
+    :param activate: activate all subs if `True`, deactivate if `False`
     :return: the updated sub, `None` if the sub does not exist
     """
     subs = await list_sub(user_id, state=0 if activate else 1)

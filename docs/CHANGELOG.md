@@ -6,6 +6,10 @@
 
 - **Support Python 3.13**: Officially supports Python 3.13. The official Docker image is now based on Python 3.13 as well.
 
+### Addition
+
+- **User-Agent for fetching media**: The environment variable `MEDIA_USER_AGENT` has been added to set the User-Agent used when fetching media (default: the same as `USER_AGENT`). Setting it to `TelegramBot (like TwitterBot)` helps with CDNs serving different formats to RSStT and Telegram DC, which may cause images to be sent as stickers (see [Advanced Settings](advanced-settings.md) for more details).
+
 ### Enhancements
 
 - **Underline post title option**: A new formatting option, **Underline post title**, lets you turn the underline of post titles off (see [Formatting Settings](formatting-settings.md)). It is enabled by default, so the existing look is unchanged.

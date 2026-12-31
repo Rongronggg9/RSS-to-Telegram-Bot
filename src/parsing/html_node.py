@@ -48,15 +48,17 @@ class Text:
         return type(self)(self.content.copy(), self.param, copy=True) if self.is_nested() else self
 
     def strip(self, deeper: bool = False, strip_l: Optional[bool] = True, strip_r: Optional[bool] = True):
+        if isinstance(self, (Pre, Code, Br, Hr)):
+            return  # Whitespace inside code and explicit separators is significant.
         if not self.is_nested():  # str
             if strip_l:
-                self.content.lstrip()
+                self.content = self.content.lstrip()
             if strip_r:
-                self.content.rstrip()
+                self.content = self.content.rstrip()
             return
         if not self.is_listed():  # nested
             if deeper:
-                self.content.strip()
+                self.content.strip(deeper=True, strip_l=strip_l, strip_r=strip_r)
             return
         # listed
         while strip_l and self.content and type(self.content[0]) is Br:
@@ -64,7 +66,9 @@ class Text:
         while strip_r and self.content and type(self.content[-1]) is Br:
             self.content.pop()
         if deeper:
-            any(map(lambda text: text.strip(deeper=deeper, strip_l=strip_l, strip_r=strip_r), self.content))
+            last = len(self.content) - 1
+            for index, text in enumerate(self.content):
+                text.strip(deeper=deeper, strip_l=strip_l and index == 0, strip_r=strip_r and index == last)
 
     def lstrip(self, deeper: bool = False):
         self.strip(deeper=deeper, strip_r=False)

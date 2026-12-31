@@ -53,7 +53,7 @@ def effective_link(content: TypeTextContent, href: str, base: str = None) -> Uni
         return content
     href = resolve_relative_link(base, href)
     if not isAbsoluteHttpLink(href):
-        return Text([Text(f'{content} ('), Code(href), Text(')')])
+        return Text([Text(content), Text(' ('), Code(href), Text(')')])
     return Link(content, href)
 
 
@@ -122,12 +122,12 @@ class Parser:
             return None
 
         if tag == 'table':
-            rows = soup.findAll('tr')
+            rows = soup.find_all('tr')
             if not rows:
                 return None
             rows_content = []
             for i, row in enumerate(rows):
-                columns = row.findAll(('td', 'th'))
+                columns = row.find_all(('td', 'th'))
                 if len(rows) > 1 and len(columns) > 1:  # allow single-row or single-column tables
                     if env.TABLE_TO_IMAGE:
                         self.media.add(UploadedImage(convert_table_to_png(str(soup)), 'table.png'))
@@ -181,15 +181,12 @@ class Parser:
 
         if tag == 'code':
             class_ = soup.get('class')
-            if isinstance(class_, list):
-                try:
-                    class_ = next(filter(lambda x: x.startswith('language-'), class_))
-                except StopIteration:
-                    class_ = None
-            elif class_ and isinstance(class_, str) and not class_.startswith('language-'):
-                class_ = f'language-{class_}'
-            else:
-                class_ = None
+            # bs4 returns the classes as a list, a string is only seen for a hand-built tag
+            classes = class_.split() if isinstance(class_, str) else list(class_ or [])
+            class_ = next(filter(lambda x: x.startswith('language-'), classes), None)
+            if class_ is None and len(classes) == 1:
+                # a lone bare class names the language, e.g. <code class="py">
+                class_ = f'language-{classes[0]}'
             return Code(await self._parse_item(soup.children), param=class_)
 
         if tag == 'br':
@@ -285,6 +282,10 @@ class Parser:
             text = await self._parse_item(soup.children)
             return Underline(text) if text else None
 
+        if tag == 's' or tag == 'strike' or tag == 'del':
+            text = await self._parse_item(soup.children)
+            return Strike(text) if text else None
+
         if tag == 'h1':
             text = await self._parse_item(soup.children)
             return Text([Br(2), Bold(Underline(text)), Br()]) if text else None
@@ -311,7 +312,7 @@ class Parser:
 
         if (ordered := tag == 'ol') or tag in ('ul', 'menu', 'dir'):
             texts = []
-            list_items = soup.findAll('li', recursive=False)
+            list_items = soup.find_all('li', recursive=False)
             if not list_items:
                 return None
             for list_item in list_items:

@@ -171,7 +171,10 @@ escapeHashtag = partial(
     '_',
 )
 isAbsoluteHttpLink = re.compile(r'^https?://').match
-isSmallIcon = re.compile(r'(?<![\w-])(max-)?(width|height): ?(([012]?\d|30)(\.\d)?px|([01](\.\d)?|2)r?em)').search
+isSmallIcon = re.compile(
+    r'(?<![\w-])(max-)?(width|height)\s*:\s*(([012]?\d|30)(\.\d)?px|([01](\.\d)?|2)r?em)',
+    re.IGNORECASE
+).search
 
 
 class Enclosure:

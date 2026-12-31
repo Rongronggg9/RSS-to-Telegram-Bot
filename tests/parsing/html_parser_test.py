@@ -156,6 +156,9 @@ def test_emoticon_image_becomes_its_alt_text():
     'height:1em',
     'max-height: 1em',
     'border-width: 0px;width: 20px',
+    'width : 20px',
+    'width:  20px',
+    'WIDTH: 20PX',
 ])
 def test_image_with_a_small_size_in_style_is_an_emoticon(style):
     parsed = _parse(f'hi <img style="{style}" alt=":)" src="/a.png">')
@@ -168,6 +171,7 @@ def test_image_with_a_small_size_in_style_is_an_emoticon(style):
     'border-top-width: 0px',
     'line-height: 1em',
     'min-height: 1px',
+    'BORDER-WIDTH : 0PX',
 ])
 def test_other_properties_in_style_do_not_make_an_image_an_emoticon(style):
     parsed = _parse(f'<img style="{style}" alt="photo" src="/a.png">text')

@@ -6,6 +6,9 @@ on:
     branches-ignore:
       - dependabot/**
 
+permissions:
+  contents: read
+
 jobs:
   test:
     strategy:
@@ -17,17 +20,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up Python 3.9
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         id: cp39
         with:
           python-version: '3.9'
           cache: 'pip'
       - name: Set up Python ${{ matrix.version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.version }}
           cache: 'pip'

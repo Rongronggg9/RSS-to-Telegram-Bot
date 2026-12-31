@@ -8,16 +8,21 @@ on:
       - '**.md'
       - '**.sample'
   workflow_dispatch: ~
+
+permissions:
+  contents: read
+
 jobs:
   build-n-publish:
     name: Build and publish package to Test PyPI
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up Python 3.13
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: 3.13
       - name: Install pypa/build
@@ -34,7 +39,7 @@ jobs:
             >src/version.py
           python -m build --sdist --wheel --outdir dist/ .
       - name: Publish distribution to Test PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
           password: ${{ secrets.TEST_PYPI_API_TOKEN }}
           repository_url: https://test.pypi.org/legacy/

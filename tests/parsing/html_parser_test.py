@@ -151,6 +151,30 @@ def test_emoticon_image_becomes_its_alt_text():
     assert _media(parsed) == []
 
 
+@pytest.mark.parametrize('style', [
+    'width: 20px',
+    'height:1em',
+    'max-height: 1em',
+    'border-width: 0px;width: 20px',
+])
+def test_image_with_a_small_size_in_style_is_an_emoticon(style):
+    parsed = _parse(f'hi <img style="{style}" alt=":)" src="/a.png">')
+    assert parsed.html == 'hi :)'
+    assert _media(parsed) == []
+
+
+@pytest.mark.parametrize('style', [
+    'border-width: 0px; width: 600px',
+    'border-top-width: 0px',
+    'line-height: 1em',
+    'min-height: 1px',
+])
+def test_other_properties_in_style_do_not_make_an_image_an_emoticon(style):
+    parsed = _parse(f'<img style="{style}" alt="photo" src="/a.png">text')
+    assert parsed.html == 'text'
+    assert _media(parsed) == [(Image, ('https://example.com/a.png',))]
+
+
 def test_iframe_becomes_a_link(monkeypatch):
     # with TRAFFIC_SAVING the title is the host name, so no request is made
     monkeypatch.setattr(env, 'TRAFFIC_SAVING', True)

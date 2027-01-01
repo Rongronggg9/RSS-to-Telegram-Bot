@@ -255,7 +255,7 @@ class Notifier:
                 _do_send(
                     sub=sub,
                     post=(
-                            f'<a href="{feed.link}">{escape_html(sub.title or feed.title)}</a>\n' +
+                            f'<a href="{escape_html(feed.link)}">{escape_html(sub.title or feed.title)}</a>\n' +
                             lang_msg_body_map[user_id_lang_map[sub.user_id]]
                     )
                 )

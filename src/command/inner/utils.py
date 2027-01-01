@@ -81,7 +81,7 @@ def filter_urls(urls: Optional[Iterable[str]]) -> tuple[str, ...]:
 # copied from command.utils
 def escape_html(raw: Any) -> str:
     raw = str(raw)
-    return raw.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    return raw.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 
 
 def formatting_time(days: int = 0, hours: int = 0, minutes: int = 0, seconds: int = 0, long: bool = False) -> str:

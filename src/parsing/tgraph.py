@@ -31,6 +31,7 @@ from aiohttp_retry import RetryClient
 from aiohttp_socks import ProxyConnector
 
 from .. import env, log
+from .html_node import Link
 from .utils import is_emoticon, emojify, resolve_relative_link, isAbsoluteHttpLink
 from ..web.media import construct_weserv_url
 from ..aio_helper import run_async
@@ -361,7 +362,7 @@ class TelegraphIfy:
                                        # "If images cannot be loaded properly due to anti-hotlinking, "
                                        # "please consider install "
                                        # "<a href='https://greasyfork.org/scripts/432923'>this userscript</a>."
-                                       + (f'<p><a href="{self.link}">Source</a></p>' if self.link else ''))
+                                       + (f'<p>{Link("Source", param=self.link).get_html()}</p>' if self.link else ''))
 
     async def telegraph_ify(self):
         await self.task  # wait for the page to be fully created

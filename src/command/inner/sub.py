@@ -186,7 +186,7 @@ async def subs(user_id: int,
 
     success_msg = (
             (f'<b>{i18n[lang]["sub_successful"]}</b>\n' if success else '')
-            + '\n'.join(f'<a href="{sub_d["sub"].feed.link}">'
+            + '\n'.join(f'<a href="{escape_html(sub_d["sub"].feed.link)}">'
                         f'{escape_html(sub_d["sub"].title or sub_d["sub"].feed.title)}</a>'
                         for sub_d in success)
     )
@@ -267,7 +267,7 @@ async def unsubs(user_id: int,
 
     success_msg = (
             (f'<b>{i18n[lang]["unsub_successful"]}</b>\n' if success else '')
-            + '\n'.join(f'<a href="{sub_d["sub"].feed.link}">'
+            + '\n'.join(f'<a href="{escape_html(sub_d["sub"].feed.link)}">'
                         f'{escape_html(sub_d["sub"].title or sub_d["sub"].feed.title)}</a>'
                         for sub_d in success)
     )

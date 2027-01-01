@@ -274,3 +274,24 @@ async def test_redirect_migration_preserves_subscriptions_and_recomputes_effecti
     assert await db.Sub.filter(user_id=first_user.id, feed_id=destination.id).exists()
     assert destination.interval == 8
     assert db.EffectiveTasks.get_interval(destination.id) == 8
+
+
+@pytest.mark.sqlite
+@pytest.mark.parametrize("link", [
+    "https://example.test/feed?lang=en&region=us",
+    'https://example.test/feed?q="x y"',
+])
+async def test_unsub_message_links_to_the_exact_feed_url(
+    sqlite_state: None,
+    link: str,
+) -> None:
+    from telethon.extensions import html as telegram_html
+
+    from src.command.inner.sub import unsubs
+
+    user, _feed, subscription = await create_active_subscription(user_id=1106, link=link)
+
+    result = await unsubs(user.id, sub_ids=[subscription.id])
+
+    _, entities = telegram_html.parse(result["msg"])
+    assert [entity.url for entity in entities if hasattr(entity, "url")] == [link]

@@ -187,7 +187,7 @@ async def cmd_list_or_callback_get_list_page(
     list_result = ''.join((
         f'<b>{i18n[lang]["subscription_list"]}</b>\n',  # it occupies a parsing entity
         '\n'.join(
-            f'<a href="{sub.feed.link}">{escape_html(sub.title or sub.feed.title)}</a>'
+            f'<a href="{escape_html(sub.feed.link)}">{escape_html(sub.title or sub.feed.title)}</a>'
             for sub in page
         )
     ))

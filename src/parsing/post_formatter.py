@@ -487,13 +487,13 @@ class PostFormatter:
             if message_type == TELEGRAPH_MESSAGE:
                 sourcing_html = Link('Telegraph', param=self.telegraph_link).get_html()
                 if via_type == BARE_LINK_VIA and self.link:
-                    sourcing_html += '\n' + self.link
+                    sourcing_html += '\n' + Text(self.link).get_html()
                 elif via_type != NO_VIA and self.link:
                     sourcing_html += ' | ' + Link('source', param=self.link).get_html()
             elif via_type in {NO_VIA, FEED_TITLE_VIA_NO_LINK}:
                 sourcing_html = None
             elif via_type == BARE_LINK_VIA and self.link:
-                sourcing_html = self.link
+                sourcing_html = Text(self.link).get_html()
             else:  # NORMAL_MESSAGE
                 sourcing_html = Link('source', param=self.link).get_html() if self.link else None
 

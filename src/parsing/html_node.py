@@ -94,7 +94,9 @@ class Text:
 
         if not plain:
             if self.attr and self.param:
-                return f'<{self.tag} {self.attr}="{self.param}">{result}</{self.tag}>'
+                # unescaped, a quote ends the URL and some versions of html.parser read "&region=" as "®ion="
+                param = self.param.replace('&', '&amp;').replace('"', '&quot;')
+                return f'<{self.tag} {self.attr}="{param}">{result}</{self.tag}>'
             if self.tag:
                 return f'<{self.tag}>{result}</{self.tag}>'
         return result

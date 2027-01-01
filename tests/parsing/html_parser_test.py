@@ -1,4 +1,5 @@
 import pytest
+from telethon.extensions import html as telegram_html
 
 from src import env
 from src.parsing import html_parser
@@ -162,3 +163,42 @@ def test_get_parsed_html_needs_parse_first():
     parser = html_parser.Parser('<p>a</p>')
     with pytest.raises(RuntimeError):
         parser.get_parsed_html()
+
+
+TRICKY_URLS = [
+    # Some Python versions read "&reg", "&curren" and "&copy" as character references unless "&" is escaped
+    'https://example.com/?id=1&region=us&currency=usd&copy=2',
+    'https://example.com/?q="x y"',
+]
+
+
+@pytest.mark.parametrize('url', TRICKY_URLS)
+def test_link_urls_survive_telegram_html_parsing(url):
+    html = _parse(f'<a href="{url.replace("&", "&amp;").replace(chr(34), "&quot;")}">link</a>').html
+    text, entities = telegram_html.parse(html)
+    assert text == 'link'
+    assert [entity.url for entity in entities] == [url]
+
+
+@pytest.mark.parametrize('url', TRICKY_URLS)
+async def test_flowerss_bare_link_keeps_the_url(url):
+    from src.parsing.post_formatter import FLOWERSS, NO_FEED_TITLE_BUT_BARE_LINK, PostFormatter
+
+    post = PostFormatter(html='<p>text</p>', title='title', link=url)
+    html, *_ = await post.get_formatted_post(display_via=NO_FEED_TITLE_BUT_BARE_LINK, style=FLOWERSS)
+    text, _ = telegram_html.parse(html)
+    assert text.splitlines()[-1].endswith(url)
+
+
+@pytest.mark.parametrize('url', TRICKY_URLS)
+async def test_telegraph_source_link_keeps_the_url(monkeypatch, url):
+    from aiographfix.utils.html import html_to_nodes
+
+    from src.parsing import tgraph
+
+    monkeypatch.setattr(tgraph, 'apis', object())
+    page = tgraph.TelegraphIfy('<p>text</p>', title='title', link=url)
+    await page.task
+    source = html_to_nodes(page.telegraph_html_content)[-1].children[0]
+    assert source.children == ['Source']
+    assert source.attrs == {'href': url}

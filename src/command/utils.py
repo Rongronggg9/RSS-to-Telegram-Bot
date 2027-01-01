@@ -687,7 +687,7 @@ def command_gatekeeper(
 
 def escape_html(raw: Any) -> str:
     raw = str(raw)
-    return raw.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    return raw.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
 
 
 class NewFileMessage(events.NewMessage):

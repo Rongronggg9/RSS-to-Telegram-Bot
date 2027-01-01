@@ -21,6 +21,7 @@ _EXPECTED_REVISIONS = [
     "2_20220306045951_update.py",
     "3_20220415030554_update.py",
     "4_20240425020849_display_entry_tags.py",
+    "5_20261113120000_display_title_underline.py",
 ]
 
 
@@ -128,7 +129,8 @@ async def _inspect_migrated_postgres(database_dsn: str) -> None:
         user = await connection.fetchrow(
             'SELECT id, created_at, updated_at, state, lang, admin, sub_limit, '
             'interval, notify, send_mode, length_limit, link_preview, display_author, '
-            'display_via, display_title, style, display_media, display_entry_tags '
+            'display_via, display_title, style, display_media, display_entry_tags, '
+            'display_title_underline '
             'FROM "user" WHERE id = 101'
         )
         feed = await connection.fetchrow(
@@ -139,7 +141,8 @@ async def _inspect_migrated_postgres(database_dsn: str) -> None:
         subscription = await connection.fetchrow(
             'SELECT id, created_at, updated_at, state, user_id, feed_id, title, tags, '
             'interval, notify, send_mode, length_limit, link_preview, display_author, '
-            'display_via, display_title, style, display_media, display_entry_tags '
+            'display_via, display_title, style, display_media, display_entry_tags, '
+            'display_title_underline '
             'FROM "sub" WHERE id = 301'
         )
         option = await connection.fetchrow(
@@ -171,6 +174,7 @@ async def _inspect_migrated_postgres(database_dsn: str) -> None:
         1,
         -1,
         -1,
+        1,
     )
     assert tuple(feed) == (
         201,
@@ -205,6 +209,7 @@ async def _inspect_migrated_postgres(database_dsn: str) -> None:
         1,
         1,
         -1,
+        -100,
         -100,
     )
     assert tuple(option) == (

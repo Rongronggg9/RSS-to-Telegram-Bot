@@ -14,11 +14,13 @@ _MIGRATION_RESOURCES = (
     "db/migrations_sqlite/models/2_20220306045951_update.py",
     "db/migrations_sqlite/models/3_20220415025716_update.py",
     "db/migrations_sqlite/models/4_20240425020849_display_entry_tags.py",
+    "db/migrations_sqlite/models/5_20261113120000_display_title_underline.py",
     "db/migrations_pgsql/models/0_20211117110249_init.py",
     "db/migrations_pgsql/models/1_20211130051128_update.py",
     "db/migrations_pgsql/models/2_20220306045951_update.py",
     "db/migrations_pgsql/models/3_20220415030554_update.py",
     "db/migrations_pgsql/models/4_20240425020849_display_entry_tags.py",
+    "db/migrations_pgsql/models/5_20261113120000_display_title_underline.py",
 )
 
 

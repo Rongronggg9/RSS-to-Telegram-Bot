@@ -318,7 +318,16 @@ async def parse_entry(entry, feed_link: Optional[str] = None):
         content = content.get('value', '')
 
     EntryParsed.content = await html_validator(content)
-    EntryParsed.link = entry.get('link') or entry.get('guid')
+    raw_link = entry.get('link')
+    if raw_link:
+        EntryParsed.link = resolve_relative_link(feed_link, raw_link) or None
+    elif raw_guid := entry.get('guid'):
+        if entry.get('guidislink') is False and not (isinstance(raw_guid, str) and raw_guid.startswith('/')):
+            EntryParsed.link = raw_guid
+        else:
+            EntryParsed.link = resolve_relative_link(feed_link, raw_guid) or None
+    else:
+        EntryParsed.link = None
 
     if (author := entry.get('author')) and isinstance(author, str):
         EntryParsed.author = await ensure_plain(author) or None
@@ -375,7 +384,7 @@ async def parse_entry(entry, feed_link: Optional[str] = None):
                     length=media.get('fileSize'),
                     _type=media_type,
                     duration=media.get('duration'),
-                    thumbnail=thumbnail.get('url'),
+                    thumbnail=resolve_relative_link(feed_link, thumbnail.get('url')) or None,
                 ),
             )
 

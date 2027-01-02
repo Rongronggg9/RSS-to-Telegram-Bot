@@ -41,6 +41,59 @@ def test_resolve_relative_link(base, url, expected):
     assert utils.resolve_relative_link(base, url) == expected
 
 
+@pytest.mark.asyncio
+async def test_parse_entry_resolves_relative_link_and_guid():
+    feed_link = 'https://redlib.example/user/NighthawkRandNum.rss'
+
+    rel_link_entry = await utils.parse_entry(
+        {
+            'title': 'Schedule Sheet - December',
+            'link': '/r/CollegeBasketball/comments/1yhot8f/schedule_sheet_december/',
+            'guid': '/r/CollegeBasketball/comments/1yhot8f/schedule_sheet_december/',
+        },
+        feed_link=feed_link,
+    )
+    assert rel_link_entry.link == (
+        'https://redlib.example/r/CollegeBasketball/comments/1yhot8f/schedule_sheet_december/'
+    )
+
+    rel_guid_entry = await utils.parse_entry(
+        {'guid': '/r/CollegeBasketball/comments/1yhot8f/schedule_sheet_december/'},
+        feed_link=feed_link,
+    )
+    assert rel_guid_entry.link == (
+        'https://redlib.example/r/CollegeBasketball/comments/1yhot8f/schedule_sheet_december/'
+    )
+
+    opaque_guid_entry = await utils.parse_entry(
+        {'guid': 'post-12345', 'guidislink': False},
+        feed_link=feed_link,
+    )
+    assert opaque_guid_entry.link == 'post-12345'
+
+    abs_link_entry = await utils.parse_entry(
+        {'link': 'https://other.example/posts/1'},
+        feed_link=feed_link,
+    )
+    assert abs_link_entry.link == 'https://other.example/posts/1'
+
+    no_link_entry = await utils.parse_entry({}, feed_link=feed_link)
+    assert no_link_entry.link is None
+
+    media_entry = await utils.parse_entry(
+        {
+            'link': '/posts/2',
+            'media_content': [{'url': '/media/video.mp4', 'type': 'video/mp4'}],
+            'media_thumbnail': [{'url': '/media/thumb.jpg'}],
+        },
+        feed_link=feed_link,
+    )
+    assert media_entry.link == 'https://redlib.example/posts/2'
+    assert media_entry.enclosures is not None
+    assert media_entry.enclosures[0].url == 'https://redlib.example/media/video.mp4'
+    assert media_entry.enclosures[0].thumbnail == 'https://redlib.example/media/thumb.jpg'
+
+
 def test_escape_hashtags():
     assert utils.escape_hashtag('foo bar-baz') == 'foo_bar_baz'
     assert list(utils.escape_hashtags(['a b', '', 'c'])) == ['a_b', 'c']
